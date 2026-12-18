@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Character Recognizer</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #16181d;
+      --muted: #6b7280;
+      --border: #e4e6eb;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --error: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 10px 30px rgba(16, 24, 40, 0.06);
+    }
+
+    h1 { margin: 0 0 4px; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+    .subtitle { margin: 0 0 24px; color: var(--muted); font-size: 14px; }
+
+    .dropzone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 180px;
+      padding: 20px;
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
+    .dropzone input { display: none; }
+    .dropzone strong { color: var(--accent); font-weight: 600; }
+    .dropzone img { max-height: 140px; max-width: 100%; border-radius: 8px; }
+
+    button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.4; cursor: default; }
+
+    .error {
+      margin: 16px 0 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #fef2f2;
+      color: var(--error);
+      font-size: 14px;
+    }
+
+    .result {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .result img {
+      width: 112px;
+      height: 112px;
+      border-radius: 12px;
+      image-rendering: pixelated;
+      background: #000;
+    }
+    .label { margin: 0; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .digit { margin: 0; font-size: 64px; font-weight: 700; line-height: 1.1; }
+    .meter { height: 6px; margin-top: 8px; border-radius: 999px; background: var(--accent-soft); overflow: hidden; }
+    .meter div { height: 100%; background: var(--accent); border-radius: 999px; }
+    .confidence { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Character Recognizer</h1>
+    <p class="subtitle">Upload a photo of a handwritten digit or english letter.</p>
+    <form method="post" enctype="multipart/form-data">
+      <label class="dropzone" id="dropzone">
+        <input type="file" name="image" id="file" accept="image/*" required>
+        <span id="hint"><strong>Choose an image</strong> or drag it here</span>
+      </label>
+      <button type="submit" id="submit" disabled>Predict</button>
+    </form>
+
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+    {% if result %}
+    <section class="result">
+      <img src="data:image/png;base64,{{ result.preview }}" alt="28×28 input">
+      <div style="flex: 1">
+        <p class="label">Prediction</p>
+        <p class="digit">{{ result.label }}</p>
+        <div class="meter"><div style="width: {{ result.confidence }}%"></div></div>
+        <p class="confidence">{{ "%.1f"|format(result.confidence) }}% confident</p>
+      </div>
+    </section>
+    {% endif %}
+  </main>
+
+  <script>
+    const dropzone = document.getElementById("dropzone");
+    const input = document.getElementById("file");
+    const hint = document.getElementById("hint");
+    const submit = document.getElementById("submit");
+
+    function show(file) {
+      if (!file) return;
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(file);
+      hint.replaceChildren(img);
+      submit.disabled = false;
+    }
+
+    input.addEventListener("change", () => show(input.files[0]));
+
+    ["dragenter", "dragover"].forEach(e => dropzone.addEventListener(e, ev => {
+      ev.preventDefault();
+      dropzone.classList.add("drag");
+    }));
+    ["dragleave", "drop"].forEach(e => dropzone.addEventListener(e, ev => {
+      ev.preventDefault();
+      dropzone.classList.remove("drag");
+    }));
+    dropzone.addEventListener("drop", ev => {
+      input.files = ev.dataTransfer.files;
+      show(input.files[0]);
+    });
+  </script>
+</body>
+</html>
