@@ -3,10 +3,12 @@
 Handwritten character recognition (0-9, A-Z, a-z) using a neural network built from scratch in NumPy, trained on EMNIST, with a Flask web app for uploading images.
 
 <p>
-  <img src="screenshots/screenshot1.png" width="23%">
-  <img src="screenshots/screenshot2.png" width="23%">
-  <img src="screenshots/screenshot3.png" width="23%">
-  <img src="screenshots/screenshot4.png" width="23%">
+  <img src="screenshots/screenshot1.png" width="48%">
+  <img src="screenshots/screenshot2.png" width="48%">
+</p>
+<p>
+  <img src="screenshots/screenshot3.png" width="48%">
+  <img src="screenshots/screenshot4.png" width="48%">
 </p>
 
 ## Model
